@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Mirror Player</title>
+    <style>
+        :root {
+            --primary: #ff0000;
+            --primary-dark: #cc0000;
+            --secondary: #282828;
+            --light: #f9f9f9;
+            --dark: #212121;
+            --gray: #606060;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, var(--primary), #ff5e00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .input-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background-color: var(--secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 1rem;
+            color: var(--light);
+            font-weight: 500;
+        }
+
+        .url-input {
+            display: flex;
+            width: 100%;
+            gap: 0.5rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--dark);
+            color: var(--light);
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.2);
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .instruction {
+            background-color: var(--secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .instruction h2 {
+            color: var(--light);
+            margin-bottom: 1rem;
+        }
+
+        .instruction ul {
+            padding-left: 1.5rem;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .instruction li {
+            margin-bottom: 0.5rem;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .creator-info {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .creator-info a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .creator-info a:hover {
+            text-decoration: underline;
+        }
+
+        .instagram-icon {
+            width: 1em; /* Adjust size as needed */
+            height: 1em;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 768px) {
+            .url-input {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>YouTube Anti-Ads Mirror Player By Nlz</h1>
+            <p>Watch YouTube videos without distractions</p>
+        </div>
+
+        <div class="input-container">
+            <div class="input-group">
+                <label for="youtube-url">YouTube Video URL</label>
+                <div class="url-input">
+                    <input type="text" id="youtube-url" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+                    <button id="play-button">Load Video</button>
+                </div>
+                <p class="error-message" id="error-message">Invalid YouTube URL. Please check and try again.</p>
+            </div>
+        </div>
+
+        <div class="video-container">
+            <iframe id="youtube-player" src="" allowfullscreen></iframe>
+        </div>
+
+        <div class="instruction">
+            <h2>How to use:</h2>
+            <ul>
+                <li>Paste any YouTube video URL in the input field above</li>
+                <li>Click "Load Video" button to start playback</li>
+                <li>The video will play without ads and with minimized tracking</li>
+                <li>Supports fullscreen mode for better viewing</li>
+                <li>**Note:** Not all videos may be supported due to YouTube's embedding restrictions.</li>
+            </ul>
+        </div>
+
+        <div class="creator-info">
+            <p>Created by <a href="https://www.instagram.com/nsn_rzak78" target="_blank" rel="noopener noreferrer">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjRkYwMDAwIiBkPSJNMjIgNi40MjVjLS4xNzUtLjY1LS40NzUtMS4yLS45MjUtMS42NzUtLjQ1LS40NzUtMS4wMjUtLjc3NS0xLjY3NS0uOTI1LS41NzUtLjE1LTEuNzI1LS4xNzUtMi41LS4xNzVoLTcuNWMtLjc3NSAwLTEuOTI1LjAyNS0yLjUuMTc1LS42NS4xNS0xLjIyNS40NzUtMS42NzUuOTI1LS40NS40NzUtLjc1IDEuMDUtLjkyNSAxLjY3NS0uMTUgLjU3NS0uMTc1IDEuNzI1LS4xNzUgMi41djcuNWMwIC43NzUuMDI1IDEuOTI1LjE3NSAyLjUuMTUuNjUuNDc1IDEuMjI1LjkyNSAxLjY3NS40NzUuNDUuOTc1Ljc1IDEuNjI1Ljk1LjU3NS4xNSAxLjcyNS4xNzUgMi41LjE3NWg3LjVjLjc3NSAwIDEuOTI1LS4wMjUgMi41LS4xNzUuNjUtLjE1IDEuMjI1LS40NzUgMS42NzUtLjkyNS40NzUtLjQ1Ljc3NS0uOTc1Ljk1LTEuNjI1LjE1LS41NzUuMTc1LTEuNzI1LjE3NS0yLjV2LTcuNWMwLS43NzUtLjAyNS0xLjkyNS0uMTc1LTIuNXptLTIgMi41djcuNWMwIC41MjUtLjAyNSAxLjI3NS0uMDc1IDEuNjI1LS4xLjM1LS4yNzUuNjUtLjUuODc1LS4yMjUuMjI1LS41MjUuNC0uODc1LjUtLjM1LjA1LTEuMS4wNzUtMS42MjUuMDc1aC03LjVjLS41MjUgMC0xLjI3NS0uMDI1LTEuNjI1LS4wNzUtLjM1LS4xLS42NS0uMjc1LS44NzUtLjUtLjIyNS0uMjI1LS40LS41MjUtLjUtLjg3NS0uMDUtLjM1LS4wNzUtMS4xLS4wNzUtMS42MjV2LTcuNWMwLS41MjUuMDI1LTEuMjc1LjA3NS0xLjYyNS4xLS4zNS4yNzUtLjY1LjUtLjg3NS4yMjUtLjIyNS41MjUtLjQuODc1LS41LjM1LS4wNSAxLjEtLjA3NSAxLjYyNS0uMDc1aDcuNWMuNTI1IDAgMS4yNzUuMDI1IDEuNjI1LjA3NS4zNS4xLjY1LjI3NS44NzUuNS4yMjUuMjI1LjQuNTI1LjUuODc1LjA1LjM1LjA3NSAxLjEuMDc1IDEuNjI1em0tNiA1LjVjLTEuOTI1IDAtMy41LTEuNTc1LTMuNS0zLjVzMS41NzUtMy41IDMuNS0zLjVjMS45MjUgMCAzLjUgMS41NzUgMy41IDMuNXMtMS41NzUgMy41LTMuNSAzLjV6bTAtNS41Yy0xLjE1IDAtMi4wNzUuOTI1LTIuMDc1IDIuMDc1czkuMjUtMi4wNzUgMi4wNzUtMi4wNzVjMS4xNSAwIDIuMDc1LS45MjUgMi4wNzUtMi4wNzV6bTQuNzUtNy41Yy0uNjI1IDAtMS4xMjUtLjUtMS4xMjUtMS4xMjVzLjUtMS4xMjUgMS4xMjUtMS4xMjVjLjYyNSAwIDEuMTI1LjUgMS4xMjUgMS4xMjVzLS41IDEuMTI1LTEuMTI1IDEuMTI1eiIvPjwvc3ZnPg==" alt="Instagram" class="instagram-icon"> nsn_rzak78
+            </a>. Follow to support the creator, donations are also welcome to help me! :)</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const youtubeUrlInput = document.getElementById('youtube-url');
+            const playButton = document.getElementById('play-button');
+            const youtubePlayer = document.getElementById('youtube-player');
+            const errorMessage = document.getElementById('error-message');
+
+            function getYouTubeVideoId(url) {
+                // Handle various YouTube URL formats
+                const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+                const match = url.match(regExp);
+                return (match && match[7].length === 11) ? match[7] : null;
+            }
+
+            function loadVideo() {
+                const url = youtubeUrlInput.value.trim();
+                const videoId = getYouTubeVideoId(url);
+
+                if (!videoId) {
+                    errorMessage.style.display = 'block';
+                    youtubePlayer.src = '';
+                    return;
+                }
+
+                errorMessage.style.display = 'none';
+                
+                // Use youtube-nocookie.com domain to minimize tracking
+                const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+                youtubePlayer.src = embedUrl;
+                
+                // Save last played video to localStorage
+                localStorage.setItem('lastPlayedVideo', url);
+            }
+
+            playButton.addEventListener('click', loadVideo);
+
+            // Handle Enter key press
+            youtubeUrlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loadVideo();
+                }
+            });
+
+            // Load last played video if exists
+            const lastPlayedVideo = localStorage.getItem('lastPlayedVideo');
+            if (lastPlayedVideo) {
+                youtubeUrlInput.value = lastPlayedVideo;
+                const videoId = getYouTubeVideoId(lastPlayedVideo);
+                if (videoId) {
+                    youtubePlayer.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
